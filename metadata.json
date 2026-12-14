@@ -1,0 +1,6 @@
+{
+  "name": "구독플래너 (gudokplanner)",
+  "description": "스마트한 구독 서비스 관리 & 비용 절약 — 원화·달러 결제 구분, 요금제 단계 및 실부담금 계산기",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

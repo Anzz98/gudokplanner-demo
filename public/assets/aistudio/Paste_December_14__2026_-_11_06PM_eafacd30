@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구독플래너 — 스마트한 구독 서비스 관리 &amp; 비용 절약</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#171717',
+                        body: '#4d4d4d',
+                        mute: '#888888',
+                        hairline: '#ebebeb',
+                        'hairline-strong': '#a1a1a1',
+                        canvas: '#ffffff',
+                        'canvas-soft': '#fafafa',
+                        'canvas-soft-2': '#f5f5f5',
+                        link: '#0070f3',
+                        'link-deep': '#0761d1',
+                        'link-soft': '#d3e5ff',
+                        cyan: '#50e3c2',
+                        'cyan-soft': '#aaffec',
+                        'cyan-deep': '#29bc9b',
+                        violet: '#7928ca',
+                        'violet-soft': '#d8ccf1',
+                        'violet-deep': '#4c2889',
+                        pink: '#ff0080',
+                        warning: '#f5a623',
+                        'warning-soft': '#ffefcf',
+                        'warning-deep': '#ab570a',
+                        error: '#ee0000',
+                        'error-soft': '#f7d4d6',
+                        'error-deep': '#c50000',
+                    },
+                    fontFamily: {
+                        sans: ['Geist', 'Inter', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['Geist Mono', 'JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace'],
+                    },
+                    borderRadius: {
+                        xs: '4px',
+                        sm: '6px',
+                        md: '8px',
+                        lg: '12px',
+                        xl: '16px',
+                        'pill-sm': '64px',
+                        pill: '100px',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Fonts: Geist, Geist Mono, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+            background-color: #fafafa;
+            color: #171717;
+        }
+
+        /* Stacked Shadow Elevation Ladder */
+        .shadow-level-1 {
+            box-shadow: 0 0 0 1px #00000014;
+        }
+        .shadow-level-2 {
+            box-shadow: 0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 2px 2px #0000000a;
+        }
+        .shadow-level-3 {
+            box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a;
+        }
+        .shadow-level-4 {
+            box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a;
+        }
+        .shadow-level-5 {
+            box-shadow: 0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 8px 16px -4px #0000000a, 0px 24px 32px -8px #0000000f;
+        }
+        .shadow-card-selected {
+            box-shadow: 0 0 0 1.5px #171717, 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a;
+        }
+
+        /* Hero-scale multi-stop atmospheric mesh gradient */
+        .hero-mesh-backdrop {
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(at 12% 18%, rgba(0, 124, 240, 0.14) 0px, transparent 50%),
+                radial-gradient(at 34% 8%, rgba(0, 223, 216, 0.14) 0px, transparent 48%),
+                radial-gradient(at 62% 14%, rgba(121, 40, 202, 0.12) 0px, transparent 50%),
+                radial-gradient(at 78% 28%, rgba(255, 0, 128, 0.10) 0px, transparent 48%),
+                radial-gradient(at 92% 12%, rgba(249, 203, 40, 0.12) 0px, transparent 45%),
+                radial-gradient(at 50% 42%, rgba(255, 77, 77, 0.06) 0px, transparent 55%);
+        }
+
+        /* Display Typography Scale (Ceiling weight 600, negative tracking) */
+        .type-display-xl {
+            font-size: 48px;
+            font-weight: 600;
+            line-height: 48px;
+            letter-spacing: -2.4px;
+        }
+        .type-display-lg {
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 40px;
+            letter-spacing: -1.28px;
+        }
+        .type-display-md {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 32px;
+            letter-spacing: -0.96px;
+        }
+        .type-display-sm {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 28px;
+            letter-spacing: -0.6px;
+        }
+        .type-caption-mono {
+            font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 0px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #fafafa; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #ebebeb; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-canvas-soft text-ink min-h-screen flex flex-col antialiased selection:bg-[#171717] selection:text-[#f2f2f2]">
+
+    <!-- Sticky Navigation Bar (nav-bar: 64px, pure canvas, 1px hairline) -->
+    <header class="sticky top-0 z-40 h-16 bg-canvas/90 backdrop-blur-md border-b border-hairline px-4 md:px-6 flex items-center">
+        <div class="max-w-[1400px] w-full mx-auto flex justify-between items-center gap-4">
+            <!-- Brand Wordmark -->
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-sm bg-ink text-canvas flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-receipt text-xs"></i>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="font-semibold text-[18px] tracking-[-0.6px] text-ink">구독플래너</span>
+                    <span class="hidden sm:inline-flex items-center px-2 h-5 rounded-full bg-canvas-soft border border-hairline text-[12px] text-body type-caption-mono">All-in-One</span>
+                </div>
+            </div>
+
+            <!-- Nav Controls: Read-Only FX Display + Display Currency Switcher -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Header Read-Only FX Status Badge (Non-editable) -->
+                <div class="hidden md:flex items-center h-8 px-2.5 rounded-sm bg-canvas-soft border border-hairline text-[12px] text-body gap-1.5 select-none pointer-events-none" aria-label="현재 적용 환율 (읽기 전용)">
+                    <span id="navFxDot" class="w-1.5 h-1.5 rounded-full bg-cyan-deep shrink-0"></span>
+                    <span class="type-caption-mono text-mute">USD/KRW</span>
+                    <span id="navExchangeRateDisplay" class="type-caption-mono font-medium text-ink tabular-nums">1,334</span>
+                    <span class="type-caption-mono text-mute">원</span>
+                    <span id="navFxBadge" class="type-caption-mono text-[10px] px-1.5 py-0.5 rounded-full bg-canvas border border-hairline text-body">LIVE</span>
+                </div>
+
+                <!-- Display Currency Switcher (nav-cta-signup / nav-cta-login 6px radius) -->
+                <div class="flex items-center p-0.5 rounded-sm bg-canvas-soft border border-hairline gap-0.5">
+                    <button id="btnKRW" onclick="setCurrency('KRW')" class="h-7 px-2.5 rounded-[4px] text-[13px] font-medium tracking-[-0.28px] transition-colors bg-ink text-canvas">
+                        KRW (₩)
+                    </button>
+                    <button id="btnUSD" onclick="setCurrency('USD')" class="h-7 px-2.5 rounded-[4px] text-[13px] font-medium tracking-[-0.28px] transition-colors text-body hover:text-ink">
+                        USD ($)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Atmospheric Hero Band (hero-band: mesh gradient at hero scale only) -->
+    <section class="hero-mesh-backdrop border-b border-hairline py-12 md:py-14 px-4 md:px-6">
+        <div class="max-w-[1400px] mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div class="max-w-2xl space-y-3">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-canvas/80 border border-hairline text-body type-caption-mono">
+                    <span class="w-1.5 h-1.5 rounded-full bg-link"></span>
+                    <span>SUBSCRIPTION TELEMETRY // MULTI-TIER &amp; SPLIT</span>
+                </div>
+                <h1 class="text-[32px] leading-[38px] tracking-[-1.28px] md:text-[44px] md:leading-[48px] md:tracking-[-2px] font-semibold text-ink">
+                    모든 구독을 한눈에, 스마트한 구독 다이어트.
+                </h1>
+                <p class="text-[16px] md:text-[18px] leading-[26px] md:leading-[28px] font-normal text-body">
+                    원화·달러 결제를 정확히 구분하고, 단체 요금제를 나눠 내고 있다면 본인이 실제로 내는 금액만 입력해 실지출을 계산하세요.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <button onclick="openCustomModal()" class="h-10 px-5 rounded-pill bg-ink hover:bg-[#333333] text-canvas text-[14px] font-medium transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>구독 직접 추가</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area (1400px max container, 24px gap) -->
+    <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 md:px-6 py-8 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Subscriptions Catalog (7 Cols) -->
+        <section class="lg:col-span-7 space-y-5">
+
+            <!-- Section Eyebrow & Category Filter Row (tab-ghost 64px pills) -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="type-caption-mono text-mute uppercase">01 / ACTIVE SUBSCRIPTIONS</span>
+                    <span class="type-caption-mono text-mute">EXPAND MENU FOR TIER &amp; SHARE</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-canvas p-2 rounded-lg shadow-level-1">
+                    <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
+                        <button onclick="filterCategory('all')" class="cat-btn active h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-medium whitespace-nowrap transition-all bg-ink text-canvas" data-cat="all">전체보기</button>
+                        <button onclick="filterCategory('ott')" class="cat-btn h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-normal whitespace-nowrap transition-all bg-canvas text-body hover:text-ink hover:bg-canvas-soft-2" data-cat="ott">OTT/영상</button>
+                        <button onclick="filterCategory('music')" class="cat-btn h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-normal whitespace-nowrap transition-all bg-canvas text-body hover:text-ink hover:bg-canvas-soft-2" data-cat="music">음악</button>
+                        <button onclick="filterCategory('life')" class="cat-btn h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-normal whitespace-nowrap transition-all bg-canvas text-body hover:text-ink hover:bg-canvas-soft-2" data-cat="life">쇼핑/멤버십</button>
+                        <button onclick="filterCategory('ai')" class="cat-btn h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-normal whitespace-nowrap transition-all bg-canvas text-body hover:text-ink hover:bg-canvas-soft-2" data-cat="ai">AI/생산성</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Cards Grid (items-start so expanding a card drawer doesn't stretch neighbor cards) -->
+            <div id="subscriptionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <!-- Dynamic Items Inserted via JS -->
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Telemetry Dashboard, FX Control & Insights (5 Cols) -->
+        <section class="lg:col-span-5 space-y-5">
+
+            <div class="flex items-center justify-between">
+                <span class="type-caption-mono text-mute uppercase">02 / SPENDING &amp; FX ENGINE</span>
+                <span class="type-caption-mono text-mute">REALTIME CALCULATION</span>
+            </div>
+
+            <!-- Spending Summary KPI Card (pricing-card-featured: polarity-flipped #171717 surface) -->
+            <div class="bg-ink text-canvas rounded-lg p-7 md:p-8 shadow-level-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="type-caption-mono text-white/60 uppercase">MONTHLY ACTUAL SPEND</span>
+                    <span id="itemCountBadge" class="type-caption-mono px-2.5 py-0.5 rounded-full bg-white/10 text-canvas border border-white/15">0개 선택됨</span>
+                </div>
+
+                <div class="flex items-baseline gap-2 mb-5">
+                    <h2 id="totalMonthlyCost" class="type-display-xl text-canvas tabular-nums">₩0</h2>
+                    <span class="text-[14px] text-white/60 font-normal">/ 월</span>
+                </div>
+
+                <!-- Savings row (shown automatically when user splits/adjusts any plan) -->
+                <div id="dutchSavingsRow" class="hidden flex items-center justify-between py-3 border-t border-white/15 text-[13px]">
+                    <span class="text-white/65 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan"></span>
+                        <span>정가 대비 절감액</span>
+                    </span>
+                    <span id="dutchSavingsText" class="type-caption-mono text-cyan tabular-nums">-₩0 / 월</span>
+                </div>
+
+                <!-- USD-billed breakdown line inside KPI card -->
+                <div id="usdExposureRow" class="flex items-center justify-between py-3 border-t border-white/15 text-[13px]">
+                    <span class="text-white/65 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-link"></span>
+                        <span>해외 달러($) 결제분</span>
+                    </span>
+                    <span id="usdExposureText" class="type-caption-mono text-white/90 tabular-nums">$0.00 (₩0)</span>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-white/15">
+                    <span class="text-[14px] text-white/70">1년 누적 실지출 예상</span>
+                    <span id="totalAnnualCost" class="text-[18px] font-semibold tracking-[-0.6px] text-cyan tabular-nums">₩0</span>
+                </div>
+            </div>
+
+            <!-- Exchange Rate Controller Card (card-marketing: 12px radius, Level 3 soft stack) -->
+            <div class="bg-canvas rounded-lg p-5 md:p-6 shadow-level-3 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="type-caption-mono text-mute block mb-0.5">EXCHANGE RATE // USD → KRW</span>
+                        <h3 class="text-[16px] font-semibold tracking-[-0.28px] text-ink">달러 결제 환율 설정</h3>
+                    </div>
+
+                    <!-- FX Mode Switcher (nav-cta 6px scale) -->
+                    <div class="flex items-center p-0.5 rounded-sm bg-canvas-soft border border-hairline gap-0.5 shrink-0">
+                        <button id="fxModeAutoBtn" onclick="setFxMode('auto')" class="h-7 px-2.5 rounded-[4px] text-[12px] font-medium transition-colors bg-ink text-canvas">
+                            실시간 자동
+                        </button>
+                        <button id="fxModeManualBtn" onclick="setFxMode('manual')" class="h-7 px-2.5 rounded-[4px] text-[12px] font-medium transition-colors text-body hover:text-ink">
+                            직접 입력
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rate Input & Live Refresh Row -->
+                <div class="flex items-center gap-2">
+                    <div class="flex-1 flex items-center h-10 bg-canvas-soft border border-hairline focus-within:border-ink focus-within:bg-canvas rounded-sm px-3 transition-colors">
+                        <span class="type-caption-mono text-mute mr-2 shrink-0">$1 USD =</span>
+                        <input type="number" step="0.1" min="500" max="5000" id="exchangeRatePanel" value="1334"
+                            oninput="handleManualRateInput(this.value)"
+                            aria-label="달러 원 환율 입력"
+                            class="w-full bg-transparent text-[15px] font-medium text-ink text-right focus:outline-none tabular-nums">
+                        <span class="type-caption-mono text-mute ml-2 shrink-0">원</span>
+                    </div>
+
+                    <!-- Circular Refresh Icon Button (icon-button-circular) -->
+                    <button id="refreshFxBtn" onclick="fetchRealtimeExchangeRate(true)" title="실시간 환율 새로고침"
+                        class="w-10 h-10 rounded-full border border-hairline bg-canvas hover:bg-canvas-soft-2 text-ink flex items-center justify-center transition-colors shrink-0">
+                        <i id="refreshFxIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Quick Simulation Presets + Live Status -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="type-caption-mono text-[11px] text-mute mr-0.5">빠른 적용:</span>
+                        <button onclick="applyManualRatePreset(1300)" class="px-2 py-0.5 rounded-full bg-canvas-soft hover:bg-canvas-soft-2 border border-hairline text-[11px] type-caption-mono text-body hover:text-ink transition-colors">1,300</button>
+                        <button onclick="applyManualRatePreset(1350)" class="px-2 py-0.5 rounded-full bg-canvas-soft hover:bg-canvas-soft-2 border border-hairline text-[11px] type-caption-mono text-body hover:text-ink transition-colors">1,350</button>
+                        <button onclick="applyManualRatePreset(1400)" class="px-2 py-0.5 rounded-full bg-canvas-soft hover:bg-canvas-soft-2 border border-hairline text-[11px] type-caption-mono text-body hover:text-ink transition-colors">1,400</button>
+                        <button onclick="applyManualRatePreset(1450)" class="px-2 py-0.5 rounded-full bg-canvas-soft hover:bg-canvas-soft-2 border border-hairline text-[11px] type-caption-mono text-body hover:text-ink transition-colors">1,450</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2.5 border-t border-hairline text-[12px]">
+                    <div class="flex items-center gap-1.5 text-body">
+                        <span id="fxStatusDot" class="w-1.5 h-1.5 rounded-full bg-cyan-deep"></span>
+                        <span id="fxStatusText" class="type-caption-mono text-[11px]">실시간 환율 조회 대기 중...</span>
+                    </div>
+                    <span id="fxLiveRefText" class="type-caption-mono text-[11px] text-mute"></span>
+                </div>
+            </div>
+
+            <!-- Visual Category Breakdown (card-marketing-large: 12px radius, Level 3 soft stack) -->
+            <div class="bg-canvas rounded-lg p-6 shadow-level-3">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="type-caption-mono text-mute block mb-0.5">BREAKDOWN // SHARE</span>
+                        <h3 class="text-[16px] font-semibold tracking-[-0.28px] text-ink">카테고리별 지출 비중</h3>
+                    </div>
+                </div>
+                <div class="relative w-full h-48 flex items-center justify-center">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Smart Optimization Tips Engine (card-marketing-large: 12px radius, Level 3 soft stack) -->
+            <div class="bg-canvas rounded-lg p-6 shadow-level-3">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="type-caption-mono text-mute block mb-0.5">DIAGNOSTICS // OPTIMIZATION</span>
+                        <h3 class="text-[16px] font-semibold tracking-[-0.28px] text-ink">스마트 구독 다이어트 팁</h3>
+                    </div>
+                    <span class="type-caption-mono px-2 py-0.5 rounded-full bg-canvas-soft border border-hairline text-body">자동 진단</span>
+                </div>
+
+                <div id="tipsContainer" class="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
+                    <!-- Dynamic Tips inserted here -->
+                </div>
+            </div>
+
+            <!-- Quick Action Buttons (100px marketing pill scale) -->
+            <div class="flex items-center gap-3 pt-1">
+                <button onclick="shareSummary()" class="flex-1 h-11 px-5 bg-ink hover:bg-[#333333] text-canvas rounded-pill font-medium text-[15px] transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-share-nodes text-xs"></i>
+                    <span>요약 결과 공유하기</span>
+                </button>
+                <button onclick="resetSelections()" class="h-11 px-5 bg-canvas hover:bg-canvas-soft-2 text-ink rounded-pill font-medium text-[15px] transition-colors shadow-level-1 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right text-xs text-body"></i>
+                    <span>초기화</span>
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer Band -->
+    <footer class="bg-canvas border-t border-hairline pt-8 pb-6 px-4 md:px-6 mt-8">
+        <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="font-semibold text-[14px] text-ink tracking-[-0.28px]">구독플래너</span>
+                <span class="text-hairline-strong">/</span>
+                <span class="type-caption-mono text-mute">PERSONAL SUBSCRIPTION AUDIT</span>
+            </div>
+            <p class="text-[12px] text-body">
+                입력한 구독, 실부담금 및 환율 설정은 브라우저 로컬 스토리지에만 저장되며, 해외 달러 결제 시 카드사 수수료에 따라 실제 청구액과 소폭 차이가 있을 수 있습니다.
+            </p>
+        </div>
+
+        <!-- Subtle Credit Line -->
+        <div class="max-w-[1400px] mx-auto mt-5 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-[11px] text-mute">
+            <span>© 2026 구독플래너 (gudokplanner) · 제작: 유준서</span>
+            <span class="type-caption-mono text-[11px] text-mute">Built with Google AI Studio · FX Data by Open ER API &amp; Frankfurter</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notification (ex-toast: 8px radius, Level 4 float stack) -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-canvas text-ink px-4 py-2.5 rounded-md shadow-level-4 text-[14px] font-normal flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-link text-sm"></i>
+        <span id="toastMsg">클립보드에 복사되었습니다!</span>
+    </div>
+
+    <!-- Custom Subscription Add Modal (ex-modal-card: 12px radius, Level 5 modal shadow) -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 bg-ink/25 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-canvas rounded-lg w-full max-w-md p-6 md:p-8 shadow-level-5 relative">
+            <button onclick="closeCustomModal()" aria-label="닫기" class="absolute top-5 right-5 w-8 h-8 rounded-full border border-hairline bg-canvas text-body hover:text-ink flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <span class="type-caption-mono text-mute block mb-1">NEW ENTRY // CUSTOM</span>
+            <h3 class="type-display-sm text-ink mb-5">구독 서비스 직접 추가.</h3>
+
+            <form onsubmit="handleCustomSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="customName" class="block text-[13px] font-medium text-ink mb-1.5">서비스 이름</label>
+                    <input type="text" id="customName" required placeholder="예: Midjourney, Perplexity Pro, 밀리의 서재"
+                        class="w-full h-10 bg-canvas border border-hairline rounded-sm px-3 text-[14px] text-ink placeholder:text-mute focus:outline-none focus:border-ink transition-colors">
+                </div>
+
+                <div>
+                    <label for="customCategory" class="block text-[13px] font-medium text-ink mb-1.5">카테고리</label>
+                    <select id="customCategory"
+                        class="w-full h-10 bg-canvas border border-hairline rounded-sm px-3 text-[14px] text-ink focus:outline-none focus:border-ink transition-colors">
+                        <option value="ott">OTT/영상</option>
+                        <option value="music">음악 스트리밍</option>
+                        <option value="life">쇼핑/멤버십</option>
+                        <option value="ai">AI/생산성</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="customBillingCurrency" class="block text-[13px] font-medium text-ink mb-1.5">결제 통화</label>
+                        <select id="customBillingCurrency" onchange="updateCustomPricePlaceholder()"
+                            class="w-full h-10 bg-canvas border border-hairline rounded-sm px-3 text-[14px] text-ink focus:outline-none focus:border-ink transition-colors">
+                            <option value="KRW">원화 결제 (KRW ₩)</option>
+                            <option value="USD">달러 결제 (USD $)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="customPriceLabel" for="customPrice" class="block text-[13px] font-medium text-ink mb-1.5">월 구독료 (KRW ₩)</label>
+                        <input type="number" step="any" min="0" id="customPrice" required placeholder="9900"
+                            class="w-full h-10 bg-canvas border border-hairline rounded-sm px-3 text-[14px] text-ink placeholder:text-mute focus:outline-none focus:border-ink transition-colors">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeCustomModal()" class="h-9 px-4 bg-canvas hover:bg-canvas-soft-2 text-ink shadow-level-1 rounded-pill text-[14px] font-medium transition-colors">취소</button>
+                    <button type="submit" class="h-9 px-5 bg-ink hover:bg-[#333333] text-canvas rounded-pill text-[14px] font-medium transition-colors">추가하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Preset Subscriptions Database (Multi-tier support + Accurate KRW direct vs USD overseas billing)
+        const defaultSubscriptions = [
+            // OTT & Video (Domestic KRW direct billing)
+            {
+                id: 'netflix',
+                name: '넷플릭스',
+                category: 'ott',
+                icon: 'fa-film',
+                billingCurrency: 'KRW',
+                selectedTierId: 'standard',
+                tiers: [
+                    { id: 'ad_standard', name: '광고형 스탠다드', desc: '1080p · 2대 · 광고 포함', priceKRW: 7000 },
+                    { id: 'standard', name: '스탠다드', desc: '1080p · 2대 · 광고 없음', priceKRW: 13500 },
+                    { id: 'premium', name: '프리미엄', desc: '4K UHD · 4대 · 공간 음향', priceKRW: 17000, sharedHint: true }
+                ],
+                selected: true
+            },
+            {
+                id: 'youtube',
+                name: '유튜브 프리미엄',
+                category: 'ott',
+                icon: 'fa-play',
+                billingCurrency: 'KRW',
+                selectedTierId: 'premium',
+                tiers: [
+                    { id: 'lite', name: '프리미엄 라이트', desc: '영상 광고 제거 (뮤직 제외)', priceKRW: 8500 },
+                    { id: 'music_only', name: '유튜브 뮤직 프리미엄', desc: '음악 전용 무제한', priceKRW: 11990 },
+                    { id: 'premium', name: '개인 프리미엄', desc: '모든 광고 제거 + 유튜브 뮤직', priceKRW: 14900 }
+                ],
+                selected: true
+            },
+            {
+                id: 'disney',
+                name: '디즈니+',
+                category: 'ott',
+                icon: 'fa-tv',
+                billingCurrency: 'KRW',
+                selectedTierId: 'standard',
+                tiers: [
+                    { id: 'ad_standard', name: '광고형 스탠다드', desc: '1080p · 2대 · 광고 포함', priceKRW: 7000 },
+                    { id: 'standard', name: '스탠다드', desc: '1080p · 2대 · 광고 없음', priceKRW: 11500 },
+                    { id: 'premium', name: '프리미엄', desc: '4K UHD · 4대 · Dolby Atmos', priceKRW: 16500, sharedHint: true }
+                ],
+                selected: false
+            },
+            {
+                id: 'tving',
+                name: '티빙 (TVING)',
+                category: 'ott',
+                icon: 'fa-clapperboard',
+                billingCurrency: 'KRW',
+                selectedTierId: 'standard',
+                tiers: [
+                    { id: 'ad_standard', name: '광고형 스탠다드', desc: '1080p · 2대 · 광고 포함', priceKRW: 5500 },
+                    { id: 'basic', name: '베이직', desc: '720p · 1대 · 광고 없음', priceKRW: 9500 },
+                    { id: 'standard', name: '스탠다드', desc: '1080p · 2대 · 광고 없음', priceKRW: 13500 },
+                    { id: 'premium', name: '프리미엄', desc: '4K · 4대 · 광고 없음', priceKRW: 17000, sharedHint: true }
+                ],
+                selected: false
+            },
+            {
+                id: 'coupang_play',
+                name: '쿠팡플레이',
+                category: 'ott',
+                icon: 'fa-video',
+                billingCurrency: 'KRW',
+                priceKRW: 0,
+                tier: '와우 회원 포함',
+                selected: false
+            },
+
+            // Music (Domestic KRW direct billing)
+            {
+                id: 'melon',
+                name: '멜론 (Melon)',
+                category: 'music',
+                icon: 'fa-music',
+                billingCurrency: 'KRW',
+                selectedTierId: 'streaming_club',
+                tiers: [
+                    { id: 'mobile', name: '모바일 스트리밍', desc: '모바일 기기 무제한 듣기', priceKRW: 6900 },
+                    { id: 'streaming_club', name: '스트리밍 클럽', desc: '전 기기 무제한 스트리밍', priceKRW: 7900 },
+                    { id: 'streaming_plus', name: '스트리밍 플러스', desc: '무제한 듣기 + 오프라인 저장', priceKRW: 10900 }
+                ],
+                selected: false
+            },
+            {
+                id: 'spotify',
+                name: '스포티파이',
+                category: 'music',
+                icon: 'fa-spotify',
+                billingCurrency: 'KRW',
+                selectedTierId: 'individual',
+                tiers: [
+                    { id: 'basic', name: '베이직', desc: '1계정 · 광고 없는 감상', priceKRW: 7900 },
+                    { id: 'individual', name: '개인 요금제', desc: '1계정 · 오프라인 재생', priceKRW: 10900 },
+                    { id: 'duo', name: '듀오', desc: '2계정 · 동거인 공유', priceKRW: 16350, sharedHint: true }
+                ],
+                selected: true
+            },
+            {
+                id: 'apple_music',
+                name: '애플 뮤직',
+                category: 'music',
+                icon: 'fa-apple',
+                billingCurrency: 'KRW',
+                selectedTierId: 'individual',
+                tiers: [
+                    { id: 'individual', name: '개인 요금제', desc: '1인 · 무손실 공간 음향', priceKRW: 8900 },
+                    { id: 'family', name: '가족 요금제', desc: '최대 6인 공유', priceKRW: 13500, sharedHint: true }
+                ],
+                selected: false
+            },
+
+            // Shopping & Lifestyle (Domestic KRW direct billing)
+            {
+                id: 'coupang_wow',
+                name: '쿠팡 와우 멤버십',
+                category: 'life',
+                icon: 'fa-truck-fast',
+                billingCurrency: 'KRW',
+                priceKRW: 7890,
+                tier: '월 정기결제',
+                selected: true
+            },
+            {
+                id: 'naver_plus',
+                name: '네이버플러스 멤버십',
+                category: 'life',
+                icon: 'fa-n',
+                billingCurrency: 'KRW',
+                priceKRW: 4900,
+                tier: '월간 이용권',
+                selected: true
+            },
+            {
+                id: 't_universe',
+                name: '우주패스 (T universe)',
+                category: 'life',
+                icon: 'fa-rocket',
+                billingCurrency: 'KRW',
+                priceKRW: 9900,
+                tier: 'Standard',
+                selected: false
+            },
+
+            // AI & Productivity
+            {
+                id: 'chatgpt',
+                name: 'ChatGPT',
+                category: 'ai',
+                icon: 'fa-robot',
+                billingCurrency: 'KRW',
+                selectedTierId: 'plus',
+                tiers: [
+                    { id: 'go', name: 'Go', desc: '메시지·이미지·메모리 한도 확대', priceKRW: 13000 },
+                    { id: 'plus', name: 'Plus', desc: '고급 추론·Codex·20GB 저장 공간', priceKRW: 29000 },
+                    { id: 'pro_100', name: 'Pro 100', desc: '프런티어 Pro 모델·에이전트 (100)', priceKRW: 159000 },
+                    { id: 'pro_200', name: 'Pro 200', desc: '프런티어 Pro 모델 확장 (200)', priceKRW: 299000 },
+                    { id: 'pro_500', name: 'Pro 500', desc: '프런티어 Pro 최대 한도 (500)', priceKRW: 790000 }
+                ],
+                selected: true
+            },
+            {
+                id: 'claude',
+                name: 'Claude',
+                category: 'ai',
+                icon: 'fa-brain',
+                billingCurrency: 'USD',
+                selectedTierId: 'pro',
+                tiers: [
+                    { id: 'pro', name: 'Pro', desc: '기본 대비 5배 사용량 · Claude Code', priceUSD: 20 },
+                    { id: 'max_5x', name: 'Max 5x', desc: 'Pro 대비 5배 사용 한도', priceUSD: 100 },
+                    { id: 'max_20x', name: 'Max 20x', desc: 'Pro 대비 20배 사용 한도', priceUSD: 200 }
+                ],
+                selected: false
+            },
+            {
+                id: 'notion',
+                name: 'Notion',
+                category: 'ai',
+                icon: 'fa-note-sticky',
+                billingCurrency: 'KRW',
+                selectedTierId: 'plus',
+                tiers: [
+                    { id: 'plus', name: 'Plus', desc: '무제한 블록·파일·30일 기록', priceKRW: 14000 },
+                    { id: 'business', name: 'Business + AI', desc: '노션 AI 에이전트·AI 노트 포함', priceKRW: 30000 }
+                ],
+                selected: false
+            },
+            {
+                id: 'cursor',
+                name: 'Cursor',
+                category: 'ai',
+                icon: 'fa-code',
+                billingCurrency: 'USD',
+                selectedTierId: 'pro',
+                tiers: [
+                    { id: 'plus', name: 'Plus', desc: '입문용 AI 에디터 기본 한도', priceUSD: 8 },
+                    { id: 'pro', name: 'Pro (기존)', desc: '월 500회 고속 요청 · 모든 모델', priceUSD: 20 },
+                    { id: 'premium', name: 'Premium', desc: 'Plus 4배 · 클라우드 에이전트', priceUSD: 30 },
+                    { id: 'pro_plus', name: 'Pro+ (기존)', desc: 'Pro 대비 3배 모델 사용량', priceUSD: 60 },
+                    { id: 'super', name: 'Super', desc: 'Plus 15배 · 피크 타임 우선 접근', priceUSD: 100 },
+                    { id: 'ultra', name: 'Ultra', desc: '최상위 20~50배 한도', priceUSD: 200 }
+                ],
+                selected: false
+            }
+        ];
+
+        // Fallback default USD/KRW rate
+        const FALLBACK_RATE = 1334;
+
+        // State Management
+        let subscriptions = [];
+        let currentCurrency = 'KRW';
+        let activeCategory = 'all';
+        let expandedDrawerId = null;
+        let chartInstance = null;
+
+        // FX State
+        let fxState = {
+            mode: 'auto', // 'auto' | 'manual'
+            exchangeRate: FALLBACK_RATE,
+            liveRate: FALLBACK_RATE,
+            manualRate: FALLBACK_RATE,
+            lastUpdated: null,
+            source: '기본 기준'
+        };
+
+        const categoryDotColor = {
+            ott: 'bg-pink',
+            music: 'bg-cyan-deep',
+            life: 'bg-link',
+            ai: 'bg-violet'
+        };
+
+        function getIconPrefix(icon) {
+            return (icon === 'fa-spotify' || icon === 'fa-apple') ? 'fa-brands' : 'fa-solid';
+        }
+
+        function getActiveTier(item) {
+            if (Array.isArray(item.tiers) && item.tiers.length > 0) {
+                return item.tiers.find(t => t.id === item.selectedTierId) || item.tiers[0];
+            }
+            return null;
+        }
+
+        function getBasePriceNative(item) {
+            const activeTier = getActiveTier(item);
+            if (item.billingCurrency === 'USD') {
+                return activeTier ? (activeTier.priceUSD || 0) : (item.priceUSD || 0);
+            }
+            return activeTier ? (activeTier.priceKRW || 0) : (item.priceKRW || 0);
+        }
+
+        function getActualPriceNative(item) {
+            const base = getBasePriceNative(item);
+            if (item.customSharePrice !== null && item.customSharePrice !== undefined && !isNaN(item.customSharePrice)) {
+                return Math.max(0, Number(item.customSharePrice));
+            }
+            if (item.splitCount && item.splitCount > 1) {
+                if (item.billingCurrency === 'USD') {
+                    return Math.round((base / item.splitCount) * 100) / 100;
+                }
+                return Math.round(base / item.splitCount);
+            }
+            return base;
+        }
+
+        function hasPersonalAdjustment(item) {
+            const hasCustom = item.customSharePrice !== null && item.customSharePrice !== undefined && !isNaN(item.customSharePrice);
+            const hasSplit = Boolean(item.splitCount && item.splitCount > 1);
+            return hasCustom || hasSplit;
+        }
+
+        function getBasePriceKRW(item) {
+            const base = getBasePriceNative(item);
+            return item.billingCurrency === 'USD' ? Math.round(base * fxState.exchangeRate) : base;
+        }
+
+        function getItemPriceKRW(item) {
+            const actual = getActualPriceNative(item);
+            if (item.billingCurrency === 'USD') {
+                return Math.round(actual * fxState.exchangeRate);
+            }
+            return Math.round(actual);
+        }
+
+        function getItemPriceUSD(item) {
+            const actual = getActualPriceNative(item);
+            if (item.billingCurrency === 'USD') {
+                return actual;
+            }
+            return actual / fxState.exchangeRate;
+        }
+
+        function getTierLabel(item) {
+            const activeTier = getActiveTier(item);
+            return activeTier ? activeTier.name : (item.tier || '기본 플랜');
+        }
+
+        window.onload = function() {
+            loadLocalStorage();
+            initChart();
+            syncFxUI();
+            renderSubscriptions();
+            updateDashboard();
+            fetchRealtimeExchangeRate(false);
+        };
+
+        async function fetchRealtimeExchangeRate(isManualTrigger = false) {
+            const refreshIcon = document.getElementById('refreshFxIcon');
+            const statusText = document.getElementById('fxStatusText');
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
+            if (fxState.mode === 'auto' && statusText) {
+                statusText.innerText = '실시간 환율 조회 중...';
+            }
+
+            let fetchedRate = null;
+            let sourceName = '';
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.result === 'success' && data.rates && typeof data.rates.KRW === 'number') {
+                        fetchedRate = Math.round(data.rates.KRW * 100) / 100;
+                        sourceName = 'Open ER API';
+                    }
+                }
+            } catch (e) {}
+
+            if (!fetchedRate) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 5000);
+                    const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW', { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.rates && typeof data.rates.KRW === 'number') {
+                            fetchedRate = Math.round(data.rates.KRW * 100) / 100;
+                            sourceName = 'Frankfurter ECB';
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+
+            if (fetchedRate) {
+                fxState.liveRate = fetchedRate;
+                fxState.source = sourceName;
+                const now = new Date();
+                fxState.lastUpdated = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+                if (fxState.mode === 'auto') {
+                    fxState.exchangeRate = fetchedRate;
+                }
+                saveFxStorage();
+                syncFxUI();
+                renderSubscriptions();
+                updateDashboard();
+
+                if (isManualTrigger) {
+                    if (fxState.mode === 'manual') {
+                        fxState.mode = 'auto';
+                        fxState.exchangeRate = fetchedRate;
+                        saveFxStorage();
+                        syncFxUI();
+                        renderSubscriptions();
+                        updateDashboard();
+                    }
+                    showToast(`실시간 환율 반영 완료: $1 = ₩${fetchedRate.toLocaleString()}`);
+                }
+            } else {
+                if (isManualTrigger) {
+                    showToast('실시간 환율 조회에 실패해 기준 환율을 유지합니다.');
+                }
+                syncFxUI();
+            }
+        }
+
+        function setFxMode(mode) {
+            fxState.mode = mode;
+            if (mode === 'auto') {
+                fxState.exchangeRate = fxState.liveRate;
+                showToast(`실시간 환율(₩${fxState.liveRate.toLocaleString()})을 적용했습니다.`);
+                fetchRealtimeExchangeRate(false);
+            } else {
+                const currentInput = parseFloat(document.getElementById('exchangeRatePanel').value);
+                fxState.manualRate = (!isNaN(currentInput) && currentInput > 0) ? currentInput : fxState.exchangeRate;
+                fxState.exchangeRate = fxState.manualRate;
+                const inputEl = document.getElementById('exchangeRatePanel');
+                if (inputEl) inputEl.focus();
+            }
+            saveFxStorage();
+            syncFxUI();
+            renderSubscriptions();
+            updateDashboard();
+        }
+
+        function handleManualRateInput(val) {
+            const parsed = parseFloat(val);
+            if (isNaN(parsed) || parsed <= 0) return;
+
+            fxState.mode = 'manual';
+            fxState.manualRate = parsed;
+            fxState.exchangeRate = parsed;
+
+            saveFxStorage();
+            syncFxUI(true);
+            renderSubscriptions();
+            updateDashboard();
+        }
+
+        function applyManualRatePreset(rate) {
+            fxState.mode = 'manual';
+            fxState.manualRate = rate;
+            fxState.exchangeRate = rate;
+            saveFxStorage();
+            syncFxUI();
+            renderSubscriptions();
+            updateDashboard();
+            showToast(`수동 환율 $1 = ₩${rate.toLocaleString()} 적용됨`);
+        }
+
+        function syncFxUI(preserveActiveInput = false) {
+            const navDisplay = document.getElementById('navExchangeRateDisplay');
+            const panelInput = document.getElementById('exchangeRatePanel');
+            const autoBtn = document.getElementById('fxModeAutoBtn');
+            const manualBtn = document.getElementById('fxModeManualBtn');
+            const statusDot = document.getElementById('fxStatusDot');
+            const statusText = document.getElementById('fxStatusText');
+            const liveRefText = document.getElementById('fxLiveRefText');
+            const navFxDot = document.getElementById('navFxDot');
+            const navFxBadge = document.getElementById('navFxBadge');
+
+            if (navDisplay) {
+                navDisplay.innerText = fxState.exchangeRate.toLocaleString();
+            }
+
+            const activeEl = document.activeElement;
+            if (!preserveActiveInput || activeEl !== panelInput) {
+                if (panelInput) panelInput.value = fxState.exchangeRate;
+            }
+
+            if (fxState.mode === 'auto') {
+                if (autoBtn) autoBtn.className = 'h-7 px-2.5 rounded-[4px] text-[12px] font-medium transition-colors bg-ink text-canvas';
+                if (manualBtn) manualBtn.className = 'h-7 px-2.5 rounded-[4px] text-[12px] font-medium transition-colors text-body hover:text-ink';
+                if (statusDot) statusDot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-deep';
+                if (navFxDot) navFxDot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-deep shrink-0';
+                if (navFxBadge) {
+                    navFxBadge.innerText = 'LIVE';
+                    navFxBadge.className = 'type-caption-mono text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-soft/50 border border-cyan-deep/30 text-ink';
+                }
+                if (statusText) {
+                    statusText.innerText = fxState.lastUpdated
+                        ? `실시간 반영 (${fxState.source} · ${fxState.lastUpdated})`
+                        : `실시간 기준 환율 적용 중`;
+                }
+                if (liveRefText) liveRefText.innerText = '';
+            } else {
+                if (manualBtn) manualBtn.className = 'h-7 px-2.5 rounded-[4px] text-[12px] font-medium transition-colors bg-ink text-canvas';
+                if (autoBtn) autoBtn.className = 'h-7 px-2.5 rounded-[4px] text-[12px] font-medium transition-colors text-body hover:text-ink';
+                if (statusDot) statusDot.className = 'w-1.5 h-1.5 rounded-full bg-warning';
+                if (navFxDot) navFxDot.className = 'w-1.5 h-1.5 rounded-full bg-warning shrink-0';
+                if (navFxBadge) {
+                    navFxBadge.innerText = 'MANUAL';
+                    navFxBadge.className = 'type-caption-mono text-[10px] px-1.5 py-0.5 rounded-full bg-warning-soft/70 border border-warning/30 text-warning-deep';
+                }
+                if (statusText) statusText.innerText = '수동 입력 환율 적용 중';
+                if (liveRefText) liveRefText.innerText = `실시간: ₩${fxState.liveRate.toLocaleString()}`;
+            }
+        }
+
+        function toggleCardDrawer(event, id) {
+            event.stopPropagation();
+            expandedDrawerId = (expandedDrawerId === id) ? null : id;
+            renderSubscriptions();
+        }
+
+        function selectTier(event, itemId, tierId) {
+            event.stopPropagation();
+            const item = subscriptions.find(s => s.id === itemId);
+            if (!item) return;
+
+            item.selectedTierId = tierId;
+            item.selected = true;
+            item.customSharePrice = null;
+
+            saveLocalStorage();
+            renderSubscriptions();
+            updateDashboard();
+        }
+
+        function setSplitCount(event, itemId, count) {
+            event.stopPropagation();
+            const item = subscriptions.find(s => s.id === itemId);
+            if (!item) return;
+
+            item.splitCount = count > 1 ? count : null;
+            item.customSharePrice = null;
+            item.selected = true;
+
+            saveLocalStorage();
+            renderSubscriptions();
+            updateDashboard();
+        }
+
+        function resetPersonalShare(event, itemId) {
+            event.stopPropagation();
+            const item = subscriptions.find(s => s.id === itemId);
+            if (!item) return;
+
+            item.splitCount = null;
+            item.customSharePrice = null;
+
+            saveLocalStorage();
+            renderSubscriptions();
+            updateDashboard();
+        }
+
+        function handlePersonalShareInput(itemId, rawValue) {
+            const item = subscriptions.find(s => s.id === itemId);
+            if (!item) return;
+
+            if (rawValue === '' || rawValue === null) {
+                item.customSharePrice = null;
+                item.splitCount = null;
+            } else {
+                const parsed = parseFloat(rawValue);
+                if (isNaN(parsed) || parsed < 0) return;
+                item.customSharePrice = parsed;
+                item.splitCount = null;
+                item.selected = true;
+            }
+
+            saveLocalStorage();
+
+            const priceEl = document.getElementById(`card-price-${item.id}`);
+            const baseEl = document.getElementById(`card-base-price-${item.id}`);
+            const badgeEl = document.getElementById(`card-split-badge-${item.id}`);
+
+            const itemKRW = getItemPriceKRW(item);
+            const itemUSD = getItemPriceUSD(item);
+            const baseKRW = getBasePriceKRW(item);
+            const baseUSD = item.billingCurrency === 'USD' ? getBasePriceNative(item) : (baseKRW / fxState.exchangeRate);
+
+            if (priceEl) {
+                priceEl.innerText = currentCurrency === 'KRW'
+                    ? `₩${itemKRW.toLocaleString()}`
+                    : `$${itemUSD.toFixed(2)}`;
+            }
+
+            const adjusted = hasPersonalAdjustment(item) && getActualPriceNative(item) !== getBasePriceNative(item);
+            if (baseEl) {
+                if (adjusted) {
+                    const baseDisplay = currentCurrency === 'KRW'
+                        ? `정가 ₩${baseKRW.toLocaleString()}`
+                        : `정가 $${baseUSD.toFixed(2)}`;
+                    baseEl.innerText = baseDisplay;
+                    baseEl.classList.remove('hidden');
+                } else {
+                    baseEl.classList.add('hidden');
+                }
+            }
+
+            if (badgeEl) {
+                if (hasPersonalAdjustment(item)) {
+                    badgeEl.innerText = '실부담금';
+                    badgeEl.classList.remove('hidden');
+                } else {
+                    badgeEl.classList.add('hidden');
+                }
+            }
+
+            updateDashboard();
+        }
+
+        function renderSubscriptions() {
+            const grid = document.getElementById('subscriptionGrid');
+            grid.innerHTML = '';
+
+            const filtered = subscriptions.filter(item => activeCategory === 'all' || item.category === activeCategory);
+
+            filtered.forEach(item => {
+                const isSelected = item.selected;
+                const isUsdBilled = item.billingCurrency === 'USD';
+                const hasTiers = Array.isArray(item.tiers) && item.tiers.length > 1;
+                const isExpanded = expandedDrawerId === item.id;
+                const baseNative = getBasePriceNative(item);
+                const actualNative = getActualPriceNative(item);
+                const adjusted = hasPersonalAdjustment(item) && actualNative !== baseNative;
+
+                const itemKRW = getItemPriceKRW(item);
+                const itemUSD = getItemPriceUSD(item);
+                const baseKRW = getBasePriceKRW(item);
+                const baseUSD = isUsdBilled ? baseNative : (baseKRW / fxState.exchangeRate);
+
+                const activeTier = getActiveTier(item);
+                const tierLabel = getTierLabel(item);
+
+                const displayPrice = currentCurrency === 'KRW'
+                    ? `₩${itemKRW.toLocaleString()}`
+                    : `$${itemUSD.toFixed(2)}`;
+
+                const baseDisplayPrice = currentCurrency === 'KRW'
+                    ? `정가 ₩${baseKRW.toLocaleString()}`
+                    : `정가 $${baseUSD.toFixed(2)}`;
+
+                const subMetaText = isUsdBilled
+                    ? `${tierLabel} · $${Number(activeTier ? activeTier.priceUSD : item.priceUSD).toFixed(2)}`
+                    : tierLabel;
+
+                const splitBadgeLabel = item.splitCount && item.splitCount > 1
+                    ? `1/${item.splitCount} 부담`
+                    : '실부담금';
+
+                const iconPrefix = getIconPrefix(item.icon);
+                const dotColor = categoryDotColor[item.category] || 'bg-ink';
+
+                const canExpandDrawer = hasTiers || baseNative > 0 || hasPersonalAdjustment(item);
+                const drawerTriggerText = hasTiers
+                    ? subMetaText
+                    : (hasPersonalAdjustment(item) ? `${tierLabel} · ${splitBadgeLabel}` : tierLabel);
+
+                let drawerHtml = '';
+                if (canExpandDrawer && isExpanded) {
+                    let tierSectionHtml = '';
+                    if (hasTiers) {
+                        const tierRows = item.tiers.map(t => {
+                            const isActiveTier = t.id === (activeTier ? activeTier.id : '');
+                            let tierPriceText = '';
+                            if (isUsdBilled) {
+                                const krwVal = Math.round((t.priceUSD || 0) * fxState.exchangeRate);
+                                tierPriceText = currentCurrency === 'KRW'
+                                    ? `₩${krwVal.toLocaleString()} ($${t.priceUSD})`
+                                    : `$${Number(t.priceUSD).toFixed(2)}`;
+                            } else {
+                                tierPriceText = currentCurrency === 'KRW'
+                                    ? `₩${(t.priceKRW || 0).toLocaleString()}`
+                                    : `$${((t.priceKRW || 0) / fxState.exchangeRate).toFixed(2)}`;
+                            }
+
+                            return `
+                                <button type="button" onclick="selectTier(event, '${item.id}', '${t.id}')"
+                                    class="w-full text-left px-2.5 py-2 rounded-sm flex items-center justify-between gap-2 transition-colors ${
+                                        isActiveTier
+                                        ? 'bg-ink text-canvas'
+                                        : 'bg-canvas hover:bg-canvas-soft-2 text-ink border border-hairline'
+                                    }">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[12px] font-medium truncate">${t.name}</span>
+                                            ${isActiveTier ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                                        </div>
+                                        ${t.desc ? `<span class="text-[11px] block truncate ${isActiveTier ? 'text-white/70' : 'text-mute'}">${t.desc}</span>` : ''}
+                                    </div>
+                                    <span class="type-caption-mono text-[11px] shrink-0 tabular-nums ${isActiveTier ? 'text-canvas' : 'text-body'}">${tierPriceText}</span>
+                                </button>
+                            `;
+                        }).join('');
+
+                        tierSectionHtml = `
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between px-0.5">
+                                    <span class="type-caption-mono text-[10px] text-mute uppercase">요금제 단계 선택</span>
+                                    <span class="type-caption-mono text-[10px] text-mute">${isUsdBilled ? 'USD 해외결제' : 'KRW 원화결제'}</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    ${tierRows}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    let personalShareSectionHtml = '';
+                    if (baseNative > 0 || hasPersonalAdjustment(item)) {
+                        const splitOptions = [
+                            { count: 1, label: '전액' },
+                            { count: 2, label: '1/2' },
+                            { count: 3, label: '1/3' },
+                            { count: 4, label: '1/4' },
+                            { count: 6, label: '1/6' }
+                        ];
+
+                        const splitButtonsHtml = splitOptions.map(opt => {
+                            const isFull = opt.count === 1 && !hasPersonalAdjustment(item);
+                            const isActiveSplit = opt.count > 1 && item.splitCount === opt.count && (item.customSharePrice === null || item.customSharePrice === undefined);
+                            const active = isFull || isActiveSplit;
+                            return `
+                                <button type="button" onclick="setSplitCount(event, '${item.id}', ${opt.count})"
+                                    class="h-7 px-2 rounded-[4px] text-[11px] type-caption-mono transition-colors ${
+                                        active
+                                        ? 'bg-ink text-canvas'
+                                        : 'bg-canvas hover:bg-canvas-soft-2 text-body border border-hairline'
+                                    }">
+                                    ${opt.label}
+                                </button>
+                            `;
+                        }).join('');
+
+                        const currentInputValue = (item.customSharePrice !== null && item.customSharePrice !== undefined)
+                            ? item.customSharePrice
+                            : (item.splitCount && item.splitCount > 1 ? actualNative : '');
+
+                        const unitSymbol = isUsdBilled ? '$' : '₩';
+                        const unitLabel = isUsdBilled ? 'USD' : '원';
+                        const inputStep = isUsdBilled ? '0.01' : '10';
+
+                        personalShareSectionHtml = `
+                            <div class="${hasTiers ? 'pt-3 border-t border-hairline' : ''} space-y-2">
+                                <div class="flex items-center justify-between px-0.5">
+                                    <span class="type-caption-mono text-[10px] text-mute uppercase">실제 본인 부담금</span>
+                                    ${hasPersonalAdjustment(item) ? `
+                                        <button type="button" onclick="resetPersonalShare(event, '${item.id}')"
+                                            class="text-[11px] text-link hover:underline font-medium">정가 복원</button>
+                                    ` : ''}
+                                </div>
+
+                                <div class="flex items-center gap-1 flex-wrap">
+                                    ${splitButtonsHtml}
+                                </div>
+
+                                <div class="flex items-center h-8 bg-canvas border border-hairline focus-within:border-ink rounded-sm px-2.5 transition-colors">
+                                    <span class="text-[11px] text-mute mr-2 shrink-0">내 부담금 직접 입력</span>
+                                    <span class="type-caption-mono text-[11px] text-mute mr-1">${unitSymbol}</span>
+                                    <input type="number" step="${inputStep}" min="0"
+                                        value="${currentInputValue}"
+                                        placeholder="${baseNative}"
+                                        oninput="handlePersonalShareInput('${item.id}', this.value)"
+                                        onchange="renderSubscriptions()"
+                                        aria-label="${item.name} 실제 부담 금액"
+                                        class="w-full bg-transparent text-[13px] font-medium text-ink text-right focus:outline-none tabular-nums">
+                                    <span class="type-caption-mono text-[11px] text-mute ml-1 shrink-0">${unitLabel}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    drawerHtml = `
+                        <div onclick="event.stopPropagation()" class="mt-3 pt-3 border-t border-hairline space-y-3">
+                            ${tierSectionHtml}
+                            ${personalShareSectionHtml}
+                        </div>
+                    `;
+                }
+
+                const cardHtml = `
+                    <div onclick="toggleSubscription('${item.id}')"
+                        class="relative cursor-pointer p-4 rounded-md transition-all duration-150 group ${
+                            isSelected
+                            ? 'bg-canvas shadow-card-selected'
+                            : 'bg-canvas-soft hover:bg-canvas shadow-level-1 opacity-80 hover:opacity-100'
+                        }">
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-sm flex items-center justify-center text-sm shrink-0 transition-colors ${
+                                    isSelected
+                                    ? 'bg-ink text-canvas'
+                                    : 'bg-canvas-soft-2 text-body border border-hairline'
+                                }">
+                                    <i class="${iconPrefix} ${item.icon}"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}"></span>
+                                        <h4 class="text-[14px] font-medium tracking-[-0.28px] text-ink truncate">${item.name}</h4>
+                                        ${isUsdBilled ? '<span class="type-caption-mono text-[10px] bg-link-soft/65 text-link-deep border border-link/20 px-1.5 rounded-full shrink-0">USD 결제</span>' : ''}
+                                        <span id="card-split-badge-${item.id}" class="${hasPersonalAdjustment(item) ? '' : 'hidden'} type-caption-mono text-[10px] bg-cyan-soft/65 text-ink border border-cyan-deep/30 px-1.5 rounded-full shrink-0">${splitBadgeLabel}</span>
+                                        ${item.isCustom ? '<span class="type-caption-mono text-[10px] bg-canvas-soft-2 text-body border border-hairline px-1.5 rounded-full shrink-0">CUSTOM</span>' : ''}
+                                    </div>
+                                    <div class="pl-3 mt-1 flex items-center gap-1.5">
+                                        ${canExpandDrawer ? `
+                                            <button type="button" onclick="toggleCardDrawer(event, '${item.id}')"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium border transition-colors ${
+                                                    isExpanded
+                                                    ? 'bg-ink text-canvas border-ink'
+                                                    : 'bg-canvas-soft-2 hover:bg-hairline/60 text-body hover:text-ink border-hairline'
+                                                }">
+                                                <span class="truncate max-w-[155px]">${drawerTriggerText}</span>
+                                                <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[9px]"></i>
+                                            </button>
+                                        ` : `
+                                            <span class="text-[12px] text-mute truncate ${isUsdBilled ? 'type-caption-mono' : ''}">${subMetaText}</span>
+                                        `}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-right shrink-0 pl-2">
+                                <div id="card-price-${item.id}" class="text-[14px] font-medium tracking-[-0.28px] tabular-nums ${isSelected ? 'text-ink' : 'text-body'}">
+                                    ${displayPrice}
+                                </div>
+                                <div id="card-base-price-${item.id}" class="${adjusted ? '' : 'hidden'} type-caption-mono text-[10px] text-mute line-through tabular-nums">
+                                    ${baseDisplayPrice}
+                                </div>
+                                <span class="type-caption-mono text-[11px] text-mute">${isUsdBilled && currentCurrency === 'KRW' ? '환산 / 월' : '/ 월'}</span>
+                            </div>
+                        </div>
+
+                        ${drawerHtml}
+
+                        <!-- Selected Indicator Badge -->
+                        <div class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full ${isSelected ? 'bg-ink text-canvas flex' : 'hidden'} items-center justify-center text-[9px] shadow-level-2">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+        }
+
+        function toggleSubscription(id) {
+            const item = subscriptions.find(s => s.id === id);
+            if (item) {
+                item.selected = !item.selected;
+                saveLocalStorage();
+                renderSubscriptions();
+                updateDashboard();
+            }
+        }
+
+        function filterCategory(cat) {
+            activeCategory = cat;
+            expandedDrawerId = null;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-medium whitespace-nowrap transition-all bg-ink text-canvas';
+                } else {
+                    btn.className = 'cat-btn h-8 px-4 rounded-pill-sm text-[14px] tracking-[-0.28px] font-normal whitespace-nowrap transition-all bg-canvas text-body hover:text-ink hover:bg-canvas-soft-2';
+                }
+            });
+            renderSubscriptions();
+        }
+
+        function updateDashboard() {
+            const selectedItems = subscriptions.filter(s => s.selected);
+
+            let totalKRW = selectedItems.reduce((acc, item) => acc + getItemPriceKRW(item), 0);
+            let totalBaseKRW = selectedItems.reduce((acc, item) => acc + getBasePriceKRW(item), 0);
+            let dutchSavingsKRW = Math.max(0, totalBaseKRW - totalKRW);
+            let totalAnnualKRW = totalKRW * 12;
+
+            const usdItems = selectedItems.filter(s => s.billingCurrency === 'USD');
+            const totalExposureUSD = usdItems.reduce((acc, item) => acc + getItemPriceUSD(item), 0);
+            const totalExposureKRW = usdItems.reduce((acc, item) => acc + getItemPriceKRW(item), 0);
+
+            const monthlyElem = document.getElementById('totalMonthlyCost');
+            const annualElem = document.getElementById('totalAnnualCost');
+            const badgeElem = document.getElementById('itemCountBadge');
+            const usdExposureText = document.getElementById('usdExposureText');
+            const dutchSavingsRow = document.getElementById('dutchSavingsRow');
+            const dutchSavingsText = document.getElementById('dutchSavingsText');
+
+            badgeElem.innerText = `${selectedItems.length}개 선택됨`;
+
+            if (currentCurrency === 'KRW') {
+                monthlyElem.innerText = `₩${totalKRW.toLocaleString()}`;
+                annualElem.innerText = `₩${totalAnnualKRW.toLocaleString()}`;
+            } else {
+                const totalUSD = totalKRW / fxState.exchangeRate;
+                monthlyElem.innerText = `$${totalUSD.toFixed(2)}`;
+                annualElem.innerText = `$${(totalUSD * 12).toFixed(2)}`;
+            }
+
+            if (dutchSavingsRow && dutchSavingsText) {
+                if (dutchSavingsKRW > 0) {
+                    dutchSavingsRow.classList.remove('hidden');
+                    if (currentCurrency === 'KRW') {
+                        dutchSavingsText.innerText = `-₩${dutchSavingsKRW.toLocaleString()} / 월`;
+                    } else {
+                        dutchSavingsText.innerText = `-$${(dutchSavingsKRW / fxState.exchangeRate).toFixed(2)} / 월`;
+                    }
+                } else {
+                    dutchSavingsRow.classList.add('hidden');
+                }
+            }
+
+            if (usdExposureText) {
+                usdExposureText.innerText = `$${totalExposureUSD.toFixed(2)} (₩${totalExposureKRW.toLocaleString()})`;
+            }
+
+            updateChart(selectedItems);
+            generateDietTips(selectedItems, totalKRW, totalExposureUSD);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['OTT/영상', '음악', '쇼핑/멤버십', 'AI/생산성'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#ff0080', '#50e3c2', '#0070f3', '#7928ca'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#4d4d4d',
+                                boxWidth: 10,
+                                boxHeight: 10,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 14,
+                                font: {
+                                    family: "'Geist', 'Inter', sans-serif",
+                                    size: 12,
+                                    weight: 400
+                                }
+                            }
+                        }
+                    },
+                    cutout: '72%'
+                }
+            });
+        }
+
+        function updateChart(selectedItems) {
+            let ottSum = 0, musicSum = 0, lifeSum = 0, aiSum = 0;
+
+            selectedItems.forEach(item => {
+                let p = getItemPriceKRW(item);
+                if (item.category === 'ott') ottSum += p;
+                else if (item.category === 'music') musicSum += p;
+                else if (item.category === 'life') lifeSum += p;
+                else if (item.category === 'ai') aiSum += p;
+            });
+
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = [ottSum, musicSum, lifeSum, aiSum];
+                chartInstance.update();
+            }
+        }
+
+        function generateDietTips(selected, totalKRW, totalExposureUSD) {
+            const tipsContainer = document.getElementById('tipsContainer');
+            tipsContainer.innerHTML = '';
+
+            const tips = [];
+            const selectedIds = selected.map(s => s.id);
+            const ottCount = selected.filter(s => s.category === 'ott' && getItemPriceKRW(s) > 0).length;
+
+            if (ottCount >= 3) {
+                tips.push({
+                    title: 'OTT 3개 이상 중복 이용 중',
+                    desc: '영상 스트리밍 서비스가 3개 이상입니다. 자주 안 보는 OTT 1개를 일시정지하거나 광고형 요금제로 낮추면 월 6,000~11,000원 이상 절약됩니다.',
+                    tone: 'error'
+                });
+            }
+
+            const unsplitSharedItems = selected.filter(item => {
+                const activeTier = getActiveTier(item);
+                return activeTier && activeTier.sharedHint && !hasPersonalAdjustment(item);
+            });
+            if (unsplitSharedItems.length > 0) {
+                const names = unsplitSharedItems.map(i => i.name).join(', ');
+                tips.push({
+                    title: `단체/공유 요금제 전액 부담 중 (${names})`,
+                    desc: '다인 동시접속 또는 가족 요금제를 혼자 전액 부담하고 있습니다. 지인과 나눠 내고 있다면 카드 메뉴를 펼쳐 실제 본인 부담금을 설정해 보세요.',
+                    tone: 'link'
+                });
+            }
+
+            const musicCount = selected.filter(s => s.category === 'music').length;
+            if (musicCount >= 2) {
+                tips.push({
+                    title: '음악 스트리밍 서비스 중복',
+                    desc: '멜론, 스포티파이, 애플뮤직 등 음악 서비스가 중복 선택되었습니다. 하나의 플랫폼으로 통합을 권장합니다.',
+                    tone: 'warning'
+                });
+            }
+
+            const ytItem = selected.find(s => s.id === 'youtube');
+            if (ytItem && ytItem.selectedTierId === 'premium' && musicCount >= 1) {
+                tips.push({
+                    title: '유튜브 뮤직 + 별도 음악 앱 중복',
+                    desc: '별도 음악 앱을 쓰고 계시다면 유튜브 프리미엄(₩14,900) 대신 유튜브 뮤직이 빠진 라이트(₩8,500)로 내려 월 ₩6,400을 아낄 수 있습니다.',
+                    tone: 'warning'
+                });
+            }
+
+            if (selectedIds.includes('coupang_wow') && selectedIds.includes('naver_plus')) {
+                tips.push({
+                    title: '쇼핑 멤버십 다중 이용',
+                    desc: '쿠팡 와우와 네이버플러스가 동시에 이용 중입니다. 주요 사용 쇼핑몰을 체크해 하나에 집중해 보세요.',
+                    tone: 'link'
+                });
+            }
+
+            const gptItem = selected.find(s => s.id === 'chatgpt' && getItemPriceKRW(s) > 0);
+            const claudeItem = selected.find(s => s.id === 'claude' && getItemPriceKRW(s) > 0);
+            if (gptItem && claudeItem) {
+                const minSaving = Math.min(getItemPriceKRW(gptItem), getItemPriceKRW(claudeItem));
+                tips.push({
+                    title: 'AI 유료 플랜 중복 (ChatGPT + Claude)',
+                    desc: `두 AI 유료 플랜을 모두 구독 중입니다. 주력 서비스 하나만 유지해도 월 최소 ₩${minSaving.toLocaleString()}을 아낄 수 있습니다.`,
+                    tone: 'violet'
+                });
+            }
+
+            if (totalExposureUSD >= 20) {
+                tips.push({
+                    title: `해외 달러($) 결제 월 $${totalExposureUSD.toFixed(0)} 발생`,
+                    desc: '일반 신용카드로 해외 결제 시 약 1~2.5%의 브랜드/해외이용 수수료가 추가됩니다. 해외결제 수수료 면제 카드를 연결해 보세요.',
+                    tone: 'link'
+                });
+            }
+
+            if (totalKRW >= 70000) {
+                tips.push({
+                    title: '고비용 구독 경보 (실지출 월 7만원 이상)',
+                    desc: '1년에 84만원 이상의 실지출이 발생하고 있습니다. 요금제 단계를 한 단계 낮추거나 저빈도 서비스를 정리해 보세요.',
+                    tone: 'error'
+                });
+            }
+
+            if (tips.length === 0) {
+                tipsContainer.innerHTML = `
+                    <div class="text-center py-6 px-4 rounded-md bg-canvas-soft border border-hairline text-body text-[13px]">
+                        <i class="fa-solid fa-circle-check text-cyan-deep text-base mb-1.5 block"></i>
+                        현재 구독 지출 상태가 매우 슬림하고 알찹니다.
+                    </div>
+                `;
+                return;
+            }
+
+            const toneStyles = {
+                error: {
+                    wrap: 'bg-error-soft/45 border-error/20',
+                    title: 'text-error-deep',
+                    icon: 'fa-circle-exclamation'
+                },
+                warning: {
+                    wrap: 'bg-warning-soft/65 border-warning/30',
+                    title: 'text-warning-deep',
+                    icon: 'fa-triangle-exclamation'
+                },
+                link: {
+                    wrap: 'bg-link-soft/55 border-link/25',
+                    title: 'text-link-deep',
+                    icon: 'fa-circle-info'
+                },
+                violet: {
+                    wrap: 'bg-violet-soft/45 border-violet/25',
+                    title: 'text-violet-deep',
+                    icon: 'fa-wand-magic-sparkles'
+                }
+            };
+
+            tips.forEach(t => {
+                const style = toneStyles[t.tone] || toneStyles.link;
+                tipsContainer.innerHTML += `
+                    <div class="p-3.5 rounded-md border ${style.wrap}">
+                        <div class="text-[13px] font-medium ${style.title} mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid ${style.icon} text-xs"></i>
+                            <span>${t.title}</span>
+                        </div>
+                        <p class="text-body leading-[18px] text-[12px]">${t.desc}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function setCurrency(curr) {
+            currentCurrency = curr;
+            const btnKRW = document.getElementById('btnKRW');
+            const btnUSD = document.getElementById('btnUSD');
+
+            if (curr === 'KRW') {
+                btnKRW.className = 'h-7 px-2.5 rounded-[4px] text-[13px] font-medium tracking-[-0.28px] transition-colors bg-ink text-canvas';
+                btnUSD.className = 'h-7 px-2.5 rounded-[4px] text-[13px] font-medium tracking-[-0.28px] transition-colors text-body hover:text-ink';
+            } else {
+                btnUSD.className = 'h-7 px-2.5 rounded-[4px] text-[13px] font-medium tracking-[-0.28px] transition-colors bg-ink text-canvas';
+                btnKRW.className = 'h-7 px-2.5 rounded-[4px] text-[13px] font-medium tracking-[-0.28px] transition-colors text-body hover:text-ink';
+            }
+
+            renderSubscriptions();
+            updateDashboard();
+        }
+
+        function openCustomModal() {
+            updateCustomPricePlaceholder();
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+        function closeCustomModal() { document.getElementById('customModal').classList.add('hidden'); }
+
+        function updateCustomPricePlaceholder() {
+            const billingCurr = document.getElementById('customBillingCurrency').value;
+            const priceLabel = document.getElementById('customPriceLabel');
+            const priceInput = document.getElementById('customPrice');
+
+            if (billingCurr === 'USD') {
+                priceLabel.innerText = '월 구독료 (USD $)';
+                priceInput.placeholder = '20';
+            } else {
+                priceLabel.innerText = '월 구독료 (KRW ₩)';
+                priceInput.placeholder = '9900';
+            }
+        }
+
+        function handleCustomSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('customName').value.trim();
+            const category = document.getElementById('customCategory').value;
+            const billingCurrency = document.getElementById('customBillingCurrency').value;
+            const price = parseFloat(document.getElementById('customPrice').value);
+
+            if (!name || isNaN(price)) return;
+
+            const newItem = {
+                id: 'custom_' + Date.now(),
+                name: name,
+                category: category,
+                icon: 'fa-cube',
+                billingCurrency: billingCurrency,
+                priceKRW: billingCurrency === 'KRW' ? price : 0,
+                priceUSD: billingCurrency === 'USD' ? price : 0,
+                tier: '직접 입력',
+                selected: true,
+                isCustom: true
+            };
+
+            subscriptions.unshift(newItem);
+            saveLocalStorage();
+            closeCustomModal();
+            renderSubscriptions();
+            updateDashboard();
+
+            document.getElementById('customName').value = '';
+            document.getElementById('customPrice').value = '';
+        }
+
+        function resetSelections() {
+            subscriptions = JSON.parse(JSON.stringify(defaultSubscriptions));
+            expandedDrawerId = null;
+            saveLocalStorage();
+            renderSubscriptions();
+            updateDashboard();
+            showToast('기본 구독 서비스 목록으로 초기화되었습니다.');
+        }
+
+        function shareSummary() {
+            const selected = subscriptions.filter(s => s.selected);
+            let totalKRW = selected.reduce((acc, item) => acc + getItemPriceKRW(item), 0);
+            let totalBaseKRW = selected.reduce((acc, item) => acc + getBasePriceKRW(item), 0);
+            let savingsKRW = Math.max(0, totalBaseKRW - totalKRW);
+            const rateModeLabel = fxState.mode === 'auto' ? '실시간' : '수동';
+
+            const itemLabels = selected.map(s => {
+                const tierName = getTierLabel(s);
+                const baseLabel = Array.isArray(s.tiers) ? `${s.name} ${tierName}` : s.name;
+                if (hasPersonalAdjustment(s) && getActualPriceNative(s) !== getBasePriceNative(s)) {
+                    return `${baseLabel}(실부담 ₩${getItemPriceKRW(s).toLocaleString()})`;
+                }
+                if (s.billingCurrency === 'USD') {
+                    return `${baseLabel}($${getItemPriceUSD(s)})`;
+                }
+                return baseLabel;
+            }).join(', ');
+
+            let summaryText = `[구독플래너 구독 정리 결과]\n• 적용 환율 (${rateModeLabel}): $1 = ₩${fxState.exchangeRate.toLocaleString()}\n• 선택한 구독 (${selected.length}개): ${itemLabels}\n• 월 실부담 구독료: ₩${totalKRW.toLocaleString()}${savingsKRW > 0 ? ` (정가 대비 -₩${savingsKRW.toLocaleString()})` : ''}\n• 1년 예상 실지출: ₩${(totalKRW * 12).toLocaleString()}\n스마트한 구독 정리: https://gudokplanner.demo`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(summaryText).then(() => {
+                    showToast('요약 결과가 클립보드에 복사되었습니다!');
+                }).catch(() => fallbackCopyText(summaryText));
+            } else {
+                fallbackCopyText(summaryText);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const dummy = document.createElement('textarea');
+            document.body.appendChild(dummy);
+            dummy.value = text;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showToast('요약 결과가 클립보드에 복사되었습니다!');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        }
+
+        function saveLocalStorage() {
+            localStorage.setItem('gudokplanner_items', JSON.stringify(subscriptions));
+        }
+
+        function saveFxStorage() {
+            localStorage.setItem('gudokplanner_fx_config', JSON.stringify(fxState));
+        }
+
+        function loadLocalStorage() {
+            const savedItems = localStorage.getItem('gudokplanner_items');
+            if (savedItems) {
+                try {
+                    const parsed = JSON.parse(savedItems);
+                    if (Array.isArray(parsed)) {
+                        const savedMap = new Map(parsed.map(item => [item.id, item]));
+                        const mergedPresets = defaultSubscriptions.map(preset => {
+                            const saved = savedMap.get(preset.id);
+                            if (!saved) return JSON.parse(JSON.stringify(preset));
+                            const copy = JSON.parse(JSON.stringify(preset));
+                            copy.selected = typeof saved.selected === 'boolean' ? saved.selected : preset.selected;
+                            if (saved.selectedTierId && Array.isArray(copy.tiers) && copy.tiers.some(t => t.id === saved.selectedTierId)) {
+                                copy.selectedTierId = saved.selectedTierId;
+                            }
+                            if (saved.splitCount && saved.splitCount > 1) {
+                                copy.splitCount = saved.splitCount;
+                            }
+                            if (saved.customSharePrice !== null && saved.customSharePrice !== undefined && !isNaN(saved.customSharePrice)) {
+                                copy.customSharePrice = Number(saved.customSharePrice);
+                            }
+                            return copy;
+                        });
+                        const customItems = parsed.filter(item => item.isCustom);
+                        subscriptions = [...customItems, ...mergedPresets];
+                    }
+                } catch(e) {
+                    subscriptions = JSON.parse(JSON.stringify(defaultSubscriptions));
+                }
+            } else {
+                subscriptions = JSON.parse(JSON.stringify(defaultSubscriptions));
+            }
+
+            const savedFx = localStorage.getItem('gudokplanner_fx_config');
+            if (savedFx) {
+                try {
+                    const parsedFx = JSON.parse(savedFx);
+                    if (parsedFx && typeof parsedFx.exchangeRate === 'number') {
+                        fxState = { ...fxState, ...parsedFx };
+                        if (fxState.mode === 'manual' && fxState.manualRate > 0) {
+                            fxState.exchangeRate = fxState.manualRate;
+                        }
+                    }
+                } catch(e) {}
+            }
+        }
+    </script>
+</body>
+</html>

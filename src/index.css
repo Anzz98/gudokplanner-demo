@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+@theme {
+  --color-ink: #171717;
+  --color-body: #4d4d4d;
+  --color-mute: #888888;
+  --color-hairline: #ebebeb;
+  --color-hairline-strong: #a1a1a1;
+  --color-canvas: #ffffff;
+  --color-canvas-soft: #fafafa;
+  --color-canvas-soft-2: #f5f5f5;
+  --color-link: #0070f3;
+  --color-link-deep: #0761d1;
+  --color-link-soft: #d3e5ff;
+  --color-cyan: #50e3c2;
+  --color-cyan-soft: #aaffec;
+  --color-cyan-deep: #29bc9b;
+  --color-violet: #7928ca;
+  --color-violet-soft: #d8ccf1;
+  --color-violet-deep: #4c2889;
+  --color-pink: #ff0080;
+  --color-warning: #f5a623;
+  --color-warning-soft: #ffefcf;
+  --color-warning-deep: #ab570a;
+  --color-error: #ee0000;
+  --color-error-soft: #f7d4d6;
+  --color-error-deep: #c50000;
+
+  --font-sans: 'Geist', 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill-sm: 64px;
+  --radius-pill: 100px;
+}
+
+body {
+  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  background-color: #fafafa;
+  color: #171717;
+}
+
+/* Stacked Shadow Elevation Ladder */
+.shadow-level-1 {
+  box-shadow: 0 0 0 1px #00000014;
+}
+.shadow-level-2 {
+  box-shadow: 0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 2px 2px #0000000a;
+}
+.shadow-level-3 {
+  box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a;
+}
+.shadow-level-4 {
+  box-shadow: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a;
+}
+.shadow-level-5 {
+  box-shadow: 0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 8px 16px -4px #0000000a, 0px 24px 32px -8px #0000000f;
+}
+.shadow-card-selected {
+  box-shadow: 0 0 0 1.5px #171717, 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a;
+}
+
+/* Hero-scale multi-stop atmospheric mesh gradient */
+.hero-mesh-backdrop {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 12% 18%, rgba(0, 124, 240, 0.14) 0px, transparent 50%),
+    radial-gradient(at 34% 8%, rgba(0, 223, 216, 0.14) 0px, transparent 48%),
+    radial-gradient(at 62% 14%, rgba(121, 40, 202, 0.12) 0px, transparent 50%),
+    radial-gradient(at 78% 28%, rgba(255, 0, 128, 0.10) 0px, transparent 48%),
+    radial-gradient(at 92% 12%, rgba(249, 203, 40, 0.12) 0px, transparent 45%),
+    radial-gradient(at 50% 42%, rgba(255, 77, 77, 0.06) 0px, transparent 55%);
+}
+
+/* Display Typography Scale (Ceiling weight 600, negative tracking) */
+.type-display-xl {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 48px;
+  letter-spacing: -2.4px;
+}
+.type-display-lg {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: -1.28px;
+}
+.type-display-md {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.96px;
+}
+.type-display-sm {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.6px;
+}
+.type-caption-mono {
+  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0px;
+}
+
+.custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: #fafafa; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #ebebeb; border-radius: 4px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
